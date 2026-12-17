@@ -4,16 +4,79 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dice Master – W20</title>
+<title>Dice Master – W100</title>
 
 <style>
+:root {
+    --hintergrund-hell: #291744;
+    --hintergrund-dunkel: #090812;
+    --text: #eee5ff;
+    --akzent: #c6a4ff;
+    --text-leise: #bca5d8;
+    --leuchten: #9455ff;
+    --wuerfel-basis: #38205e;
+    --wuerfel-hell: #8051b9;
+    --wuerfel-flach: #59348e;
+    --button-hell: #7842bc;
+    --button-dunkel: #54268e;
+    --panel: #19102b;
+    --rahmen: #65428f;
+    --schatten: #120a24;
+    --kachel: #291b40;
+    --balken-hell: #bd8aff;
+    --balken-dunkel: #63329c;
+    --version: #a58ec0;
+}
+
+:root[data-farbschema="blau"] {
+    --hintergrund-hell: #142f52;
+    --hintergrund-dunkel: #060e1e;
+    --text: #e8f4ff;
+    --akzent: #a3d8ff;
+    --text-leise: #a9c5e1;
+    --leuchten: #4ca5ff;
+    --wuerfel-basis: #14385f;
+    --wuerfel-hell: #387ab8;
+    --wuerfel-flach: #265b92;
+    --button-hell: #1a5d9c;
+    --button-dunkel: #143b69;
+    --panel: #0e1c32;
+    --rahmen: #386489;
+    --schatten: #071122;
+    --kachel: #172b46;
+    --balken-hell: #7cc5ff;
+    --balken-dunkel: #2c6eac;
+    --version: #8aaccb;
+}
+
+:root[data-farbschema="orange"] {
+    --hintergrund-hell: #422012;
+    --hintergrund-dunkel: #140b08;
+    --text: #fff0e4;
+    --akzent: #ffc08d;
+    --text-leise: #dfb89f;
+    --leuchten: #ff813c;
+    --wuerfel-basis: #542817;
+    --wuerfel-hell: #b85f37;
+    --wuerfel-flach: #894525;
+    --button-hell: #963f15;
+    --button-dunkel: #683012;
+    --panel: #2b160f;
+    --rahmen: #8d5135;
+    --schatten: #1c0c06;
+    --kachel: #3c2218;
+    --balken-hell: #ffa26a;
+    --balken-dunkel: #a35424;
+    --version: #c2977d;
+}
+
 * {
     box-sizing: border-box;
 }
 
 body {
-    background: radial-gradient(circle, #291744, #090812);
-    color: #eee5ff;
+    background: radial-gradient(circle, var(--hintergrund-hell), var(--hintergrund-dunkel));
+    color: var(--text);
     font-family: Arial, sans-serif;
     text-align: center;
     min-height: 100vh;
@@ -28,26 +91,26 @@ main {
 
 h1 {
     letter-spacing: 5px;
-    color: #c6a4ff;
+    color: var(--akzent);
 }
 
 #dice {
     width: 280px;
     max-width: 80vw;
-    filter: drop-shadow(0 0 20px #9455ff);
+    filter: drop-shadow(0 0 20px var(--leuchten));
     transition: filter 0.3s;
 }
 
 #ergebnis {
     fill: white;
-    font-size: 55px;
+    font-size: 50px;
     font-weight: bold;
 }
 
 button {
-    background: linear-gradient(135deg, #9255df, #54268e);
+    background: linear-gradient(135deg, var(--button-hell), var(--button-dunkel));
     color: white;
-    border: 1px solid #c6a4ff;
+    border: 1px solid var(--akzent);
     padding: 16px 55px;
     border-radius: 12px;
     font-size: 20px;
@@ -55,7 +118,7 @@ button {
 }
 
 button:hover {
-    box-shadow: 0 0 25px #9255df;
+    box-shadow: 0 0 25px var(--leuchten);
 }
 
 button:disabled {
@@ -90,15 +153,15 @@ button:disabled {
 
 .statistik {
     margin-top: 40px;
-    padding: 22px;
-    background: rgba(25, 16, 43, 0.85);
-    border: 1px solid #65428f;
+    padding: clamp(10px, 4vw, 22px);
+    background: var(--panel);
+    border: 1px solid var(--rahmen);
     border-radius: 20px;
-    box-shadow: 0 0 25px #120a24;
+    box-shadow: 0 0 25px var(--schatten);
 }
 
 h2 {
-    color: #c6a4ff;
+    color: var(--akzent);
     letter-spacing: 3px;
 }
 
@@ -109,7 +172,7 @@ h2 {
 }
 
 .kachel {
-    background: #291b40;
+    background: var(--kachel);
     padding: 18px 8px;
     border-radius: 12px;
 }
@@ -117,7 +180,7 @@ h2 {
 .kachel span {
     display: block;
     font-size: 13px;
-    color: #bca5d8;
+    color: var(--text-leise);
     margin-bottom: 8px;
 }
 
@@ -135,9 +198,9 @@ h2 {
 
 .diagramm {
     display: grid;
-    grid-template-columns: repeat(20, 1fr);
-    gap: 3px;
-    height: 170px;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 2px;
+    min-height: 165px;
     margin: 25px 0;
 }
 
@@ -151,28 +214,69 @@ h2 {
 
 .balken {
     width: 85%;
-    background: linear-gradient(#bd8aff, #63329c);
+    background: linear-gradient(var(--balken-hell), var(--balken-dunkel));
     border-radius: 4px 4px 0 0;
     transition: height 0.3s;
 }
 
-.saeule:first-child .balken {
+.saeule.fehlschlag .balken {
     background: #ff6666;
 }
 
-.saeule:last-child .balken {
+.saeule.erfolg .balken {
     background: #ffdb75;
 }
 
 .anzahl {
-    font-size: 10px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    font-size: 11px;
     margin-bottom: 4px;
 }
 
 .beschriftung {
+    min-height: 2.4em;
     font-size: 10px;
+    line-height: 1.2;
     margin-top: 7px;
-    color: #c6a4ff;
+    color: var(--akzent);
+}
+
+.auswahl {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 0 0 20px;
+    font-size: 14px;
+}
+
+select {
+    color: var(--text);
+    background: var(--kachel);
+    border: 1px solid var(--rahmen);
+    border-radius: 8px;
+    padding: 8px 12px;
+    min-height: 40px;
+    font: inherit;
+    color-scheme: dark;
+}
+
+:where(button, select):focus-visible {
+    outline: 2px solid var(--akzent);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rolling {
+        animation: none;
+    }
+
+    #dice,
+    .balken {
+        transition: none;
+    }
 }
 
 .reset {
@@ -182,13 +286,13 @@ h2 {
 }
 
 #speicherstatus {
-    color: #bca5d8;
+    color: var(--text-leise);
     font-size: 12px;
 }
 
 .version {
     margin-top: 25px;
-    color: #8873a4;
+    color: var(--version);
     font-size: 12px;
 }
 </style>
@@ -198,36 +302,39 @@ h2 {
 <main>
 
 <h1>DICE MASTER</h1>
-<p>Zwanzig Seiten. Ein Schicksal.</p>
+<p>W100 · 1 bis 100</p>
 
-<svg id="dice" viewBox="0 0 240 260">
-    <polygon
-        points="120,10 220,70 220,190 120,250 20,190 20,70"
-        fill="#38205e"
-        stroke="#c6a4ff"
-        stroke-width="2"/>
+<div class="auswahl">
+    <label for="farbschema">Farbschema</label>
+    <select id="farbschema">
+        <option value="lila">Lila</option>
+        <option value="blau">Blau</option>
+        <option value="orange">Orange</option>
+    </select>
+</div>
 
-    <polygon
-        points="120,10 45,90 195,90"
-        fill="#8051b9"/>
+<svg id="dice" viewBox="0 0 240 240" aria-hidden="true">
+    <path d="M120 12 178 29 218 70 230 120 218 170 178 211
+        120 228 62 211 22 170 10 120 22 70 62 29Z"
+        fill="var(--wuerfel-basis)" stroke="var(--akzent)" stroke-width="2"/>
 
-    <polygon
-        points="45,90 195,90 120,220"
-        fill="#59348e"
-        stroke="#c6a4ff"
-        stroke-width="2"/>
+    <path d="M120 12 154 52 120 70 86 52Z
+        M62 29 83 98 50 120 22 70Z
+        M178 29 218 70 190 120 157 98Z
+        M22 170 50 120 83 142 62 211Z
+        M218 170 178 211 157 142 190 120Z
+        M120 170 154 188 120 228 86 188Z"
+        fill="var(--wuerfel-hell)" opacity=".8"/>
 
-    <path
-        d="M20 70 L45 90 L20 190 L120 220
-        L220 190 L195 90 L220 70
-        M120 220 L120 250"
-        fill="none"
-        stroke="#c6a4ff"
-        stroke-width="2"/>
+    <path d="M86 52 154 52 190 120 154 188 86 188 50 120Z"
+        fill="var(--wuerfel-flach)" stroke="var(--akzent)" stroke-width="1.5"/>
+
+    <path d="M62 29 86 52 M178 29 154 52 M10 120H50 M190 120H230
+        M62 211 86 188 M178 211 154 188 M120 12V32 M120 208V228"
+        fill="none" stroke="var(--akzent)" stroke-width="1.5" opacity=".7"/>
 
     <text id="ergebnis"
-        x="120" y="150"
-        text-anchor="middle">–</text>
+        x="120" y="120" text-anchor="middle" dominant-baseline="central">–</text>
 </svg>
 
 <p id="status" aria-live="polite">
@@ -278,7 +385,15 @@ h2 {
 
 <h3>Häufigkeitsverteilung</h3>
 
-<div class="diagramm" id="diagramm"></div>
+<div class="auswahl">
+    <label for="diagrammbereich">Würfe anzeigen</label>
+    <select id="diagrammbereich">
+        <option value="alle">Gesamtübersicht</option>
+    </select>
+</div>
+
+<div class="diagramm" id="diagramm" role="list"
+    aria-label="Häufigkeitsverteilung"></div>
 
 <button class="reset" id="reset"
     onclick="statistikZuruecksetzen()">
@@ -289,15 +404,51 @@ h2 {
 
 </section>
 
-<p class="version">Dice Master · Version 1.1</p>
+<p class="version">Dice Master · Version 1.2</p>
 
 </main>
 
 <script>
 
-const speicherKey = "diceMasterW20Statistik";
+const seiten = 100;
+const gruppengroesse = 10;
+const speicherKey = "diceMasterW100Statistik";
+const farbschemaKey = "diceMasterFarbschema";
+const farbschema = document.getElementById("farbschema");
+const diagrammbereich = document.getElementById("diagrammbereich");
 
-let haeufigkeit = Array(20).fill(0);
+let haeufigkeit = Array(seiten).fill(0);
+
+function farbschemaSetzen(wert) {
+    if (Array.from(farbschema.options).some(option => option.value === wert)) {
+        farbschema.value = wert;
+        document.documentElement.dataset.farbschema = wert;
+    }
+}
+
+try {
+    farbschemaSetzen(localStorage.getItem(farbschemaKey));
+} catch {
+    // Die Farbauswahl funktioniert auch ohne lokalen Speicher.
+}
+
+farbschema.addEventListener("change", () => {
+    farbschemaSetzen(farbschema.value);
+    try {
+        localStorage.setItem(farbschemaKey, farbschema.value);
+    } catch {
+        // Die Auswahl gilt für diese Sitzung.
+    }
+});
+
+for (let start = 1; start <= seiten; start += gruppengroesse) {
+    const option = document.createElement("option");
+    option.value = start;
+    option.textContent = start + "–" + (start + gruppengroesse - 1);
+    diagrammbereich.appendChild(option);
+}
+
+diagrammbereich.addEventListener("change", diagrammAktualisieren);
 
 try {
     const gespeichert = JSON.parse(
@@ -306,7 +457,7 @@ try {
 
     if (
         Array.isArray(gespeichert) &&
-        gespeichert.length === 20 &&
+        gespeichert.length === seiten &&
         gespeichert.every(n =>
             Number.isSafeInteger(n) && n >= 0
         )
@@ -377,37 +528,61 @@ function statistikAktualisieren() {
             : "–";
 
     document.getElementById("erfolge")
-        .textContent = haeufigkeit[19];
+        .textContent = haeufigkeit[seiten - 1];
 
     document.getElementById("fehlschlaege")
         .textContent = haeufigkeit[0];
 
+    diagrammAktualisieren();
+}
+
+function diagrammAktualisieren() {
     const diagramm = document.getElementById("diagramm");
+    const uebersicht = diagrammbereich.value === "alle";
+    const ersterWert = uebersicht ? 1 : Number(diagrammbereich.value);
+    const schritt = uebersicht ? gruppengroesse : 1;
 
-    const maxHaeufigkeit = Math.max(1, ...haeufigkeit);
-
-    diagramm.innerHTML = "";
-
-    haeufigkeit.forEach((anzahl, index) => {
-
-        const hoehe = anzahl / maxHaeufigkeit * 125;
-
-        const saeule = document.createElement("div");
-
-        saeule.className = "saeule";
-
-        saeule.title =
-            "Wert " + (index + 1) + ": " + anzahl + " Würfe";
-
-        saeule.innerHTML = `
-            <div class="anzahl">${anzahl}</div>
-            <div class="balken"
-                style="height:${hoehe}px"></div>
-            <div class="beschriftung">${index + 1}</div>
-        `;
-
-        diagramm.appendChild(saeule);
+    const saeulen = Array.from({ length: gruppengroesse }, (_, index) => {
+        const start = ersterWert + index * schritt;
+        const ende = start + schritt - 1;
+        const anzahl = haeufigkeit.slice(start - 1, ende)
+            .reduce((summe, wert) => summe + wert, 0);
+        return { start, ende, anzahl };
     });
+    const maximum = Math.max(1, ...saeulen.map(saeule => saeule.anzahl));
+
+    diagramm.replaceChildren();
+
+    for (const { start, ende, anzahl } of saeulen) {
+        const saeule = document.createElement("div");
+        saeule.className = "saeule";
+        saeule.setAttribute("role", "listitem");
+        if (!uebersicht && start === 1) saeule.classList.add("fehlschlag");
+        if (!uebersicht && start === seiten) saeule.classList.add("erfolg");
+
+        const beschriftung = uebersicht ? start + "–" + ende : String(start);
+        saeule.title = beschriftung + ": " + anzahl + " Würfe";
+
+        const wert = document.createElement("div");
+        wert.className = "anzahl";
+        wert.textContent = anzahl;
+
+        const balken = document.createElement("div");
+        balken.className = "balken";
+        balken.style.height = (anzahl / maximum * 125) + "px";
+        balken.setAttribute("aria-hidden", "true");
+
+        const label = document.createElement("div");
+        label.className = "beschriftung";
+        label.textContent = beschriftung;
+        if (uebersicht) {
+            label.textContent = start + "–";
+            label.append(document.createElement("wbr"), String(ende));
+        }
+
+        saeule.append(wert, balken, label);
+        diagramm.appendChild(saeule);
+    }
 }
 
 function statistikZuruecksetzen() {
@@ -416,7 +591,7 @@ function statistikZuruecksetzen() {
         return;
     }
 
-    haeufigkeit = Array(20).fill(0);
+    haeufigkeit = Array(seiten).fill(0);
 
     speichern();
     statistikAktualisieren();
@@ -429,6 +604,10 @@ function statistikZuruecksetzen() {
         .classList.remove("critical", "failure");
 }
 
+function zufallswurf() {
+    return Math.floor(Math.random() * seiten) + 1;
+}
+
 function wuerfeln() {
 
     const dice = document.getElementById("dice");
@@ -436,6 +615,8 @@ function wuerfeln() {
     const status = document.getElementById("status");
     const button = document.getElementById("button");
     const reset = document.getElementById("reset");
+
+    if (button.disabled) return;
 
     button.disabled = true;
     reset.disabled = true;
@@ -447,24 +628,24 @@ function wuerfeln() {
 
     const animation = setInterval(() => {
         ergebnis.textContent =
-            Math.floor(Math.random() * 20) + 1;
+            zufallswurf();
     }, 70);
 
     setTimeout(() => {
 
         clearInterval(animation);
 
-        const zahl = Math.floor(Math.random() * 20) + 1;
+        const zahl = zufallswurf();
 
         ergebnis.textContent = zahl;
         dice.classList.remove("rolling");
 
-        if (zahl === 20) {
+        if (zahl === seiten) {
             dice.classList.add("critical");
-            status.textContent = "KRITISCHER ERFOLG!";
+            status.textContent = "KRITISCHER ERFOLG! " + zahl + " gewürfelt.";
         } else if (zahl === 1) {
             dice.classList.add("failure");
-            status.textContent = "KRITISCHER FEHLSCHLAG!";
+            status.textContent = "KRITISCHER FEHLSCHLAG! " + zahl + " gewürfelt.";
         } else {
             status.textContent =
                 "Du hast " + zahl + " gewürfelt!";
