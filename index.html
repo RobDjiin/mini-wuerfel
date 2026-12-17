@@ -7,6 +7,10 @@
 <title>Dice Master – W20</title>
 
 <style>
+* {
+    box-sizing: border-box;
+}
+
 body {
     background: radial-gradient(circle, #291744, #090812);
     color: #eee5ff;
@@ -14,8 +18,12 @@ body {
     text-align: center;
     min-height: 100vh;
     margin: 0;
-    display: grid;
-    place-items: center;
+    padding: 30px 15px;
+}
+
+main {
+    max-width: 650px;
+    margin: auto;
 }
 
 h1 {
@@ -79,6 +87,110 @@ button:disabled {
 
 .critical #ergebnis { fill: gold; }
 .failure #ergebnis { fill: #ff5555; }
+
+.statistik {
+    margin-top: 40px;
+    padding: 22px;
+    background: rgba(25, 16, 43, 0.85);
+    border: 1px solid #65428f;
+    border-radius: 20px;
+    box-shadow: 0 0 25px #120a24;
+}
+
+h2 {
+    color: #c6a4ff;
+    letter-spacing: 3px;
+}
+
+.kacheln {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.kachel {
+    background: #291b40;
+    padding: 18px 8px;
+    border-radius: 12px;
+}
+
+.kachel span {
+    display: block;
+    font-size: 13px;
+    color: #bca5d8;
+    margin-bottom: 8px;
+}
+
+.kachel strong {
+    font-size: 28px;
+}
+
+.gold {
+    color: #ffdb75;
+}
+
+.rot {
+    color: #ff6666;
+}
+
+.diagramm {
+    display: grid;
+    grid-template-columns: repeat(20, 1fr);
+    gap: 3px;
+    height: 170px;
+    margin: 25px 0;
+}
+
+.saeule {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    min-width: 0;
+}
+
+.balken {
+    width: 85%;
+    background: linear-gradient(#bd8aff, #63329c);
+    border-radius: 4px 4px 0 0;
+    transition: height 0.3s;
+}
+
+.saeule:first-child .balken {
+    background: #ff6666;
+}
+
+.saeule:last-child .balken {
+    background: #ffdb75;
+}
+
+.anzahl {
+    font-size: 10px;
+    margin-bottom: 4px;
+}
+
+.beschriftung {
+    font-size: 10px;
+    margin-top: 7px;
+    color: #c6a4ff;
+}
+
+.reset {
+    background: transparent;
+    font-size: 14px;
+    padding: 12px 20px;
+}
+
+#speicherstatus {
+    color: #bca5d8;
+    font-size: 12px;
+}
+
+.version {
+    margin-top: 25px;
+    color: #8873a4;
+    font-size: 12px;
+}
 </style>
 </head>
 
@@ -115,27 +227,222 @@ button:disabled {
 
     <text id="ergebnis"
         x="120" y="150"
-        text-anchor="middle">20</text>
+        text-anchor="middle">–</text>
 </svg>
 
-<p id="status">Bereit zum Würfeln</p>
+<p id="status" aria-live="polite">
+    Bereit zum Würfeln
+</p>
 
 <button id="button" onclick="wuerfeln()">
     Würfeln
 </button>
 
+<section class="statistik">
+
+<h2>STATISTIK</h2>
+
+<div class="kacheln">
+
+    <div class="kachel">
+        <span>Würfe gesamt</span>
+        <strong id="gesamt">0</strong>
+    </div>
+
+    <div class="kachel">
+        <span>Durchschnitt</span>
+        <strong id="durchschnitt">–</strong>
+    </div>
+
+    <div class="kachel">
+        <span>Höchster Wurf</span>
+        <strong id="maximum">–</strong>
+    </div>
+
+    <div class="kachel">
+        <span>Niedrigster Wurf</span>
+        <strong id="minimum">–</strong>
+    </div>
+
+    <div class="kachel">
+        <span>Kritische Erfolge</span>
+        <strong class="gold" id="erfolge">0</strong>
+    </div>
+
+    <div class="kachel">
+        <span>Kritische Fehlschläge</span>
+        <strong class="rot" id="fehlschlaege">0</strong>
+    </div>
+
+</div>
+
+<h3>Häufigkeitsverteilung</h3>
+
+<div class="diagramm" id="diagramm"></div>
+
+<button class="reset" id="reset"
+    onclick="statistikZuruecksetzen()">
+    Statistik zurücksetzen
+</button>
+
+<p id="speicherstatus"></p>
+
+</section>
+
+<p class="version">Dice Master · Version 1.1</p>
+
 </main>
 
 <script>
+
+const speicherKey = "diceMasterW20Statistik";
+
+let haeufigkeit = Array(20).fill(0);
+
+try {
+    const gespeichert = JSON.parse(
+        localStorage.getItem(speicherKey)
+    );
+
+    if (
+        Array.isArray(gespeichert) &&
+        gespeichert.length === 20 &&
+        gespeichert.every(n =>
+            Number.isSafeInteger(n) && n >= 0
+        )
+    ) {
+        haeufigkeit = gespeichert;
+    }
+
+    document.getElementById("speicherstatus")
+        .textContent = "Automatische Speicherung aktiv";
+
+} catch (fehler) {
+    document.getElementById("speicherstatus")
+        .textContent = "Lokale Speicherung nicht verfügbar";
+}
+
+function speichern() {
+    try {
+        localStorage.setItem(
+            speicherKey,
+            JSON.stringify(haeufigkeit)
+        );
+
+        document.getElementById("speicherstatus")
+            .textContent = "Statistik gespeichert";
+
+    } catch (fehler) {
+        document.getElementById("speicherstatus")
+            .textContent = "Statistik nur für diese Sitzung";
+    }
+}
+
+function statistikAktualisieren() {
+
+    const gesamt = haeufigkeit.reduce(
+        (summe, anzahl) => summe + anzahl, 0
+    );
+
+    const summe = haeufigkeit.reduce(
+        (summe, anzahl, index) =>
+            summe + anzahl * (index + 1), 0
+    );
+
+    const gewuerfelteZahlen = haeufigkeit
+        .map((anzahl, index) =>
+            anzahl > 0 ? index + 1 : 0
+        )
+        .filter(zahl => zahl > 0);
+
+    document.getElementById("gesamt")
+        .textContent = gesamt;
+
+    document.getElementById("durchschnitt")
+        .textContent = gesamt
+            ? (summe / gesamt).toLocaleString("de-DE", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            })
+            : "–";
+
+    document.getElementById("maximum")
+        .textContent = gesamt
+            ? Math.max(...gewuerfelteZahlen)
+            : "–";
+
+    document.getElementById("minimum")
+        .textContent = gesamt
+            ? Math.min(...gewuerfelteZahlen)
+            : "–";
+
+    document.getElementById("erfolge")
+        .textContent = haeufigkeit[19];
+
+    document.getElementById("fehlschlaege")
+        .textContent = haeufigkeit[0];
+
+    const diagramm = document.getElementById("diagramm");
+
+    const maxHaeufigkeit = Math.max(1, ...haeufigkeit);
+
+    diagramm.innerHTML = "";
+
+    haeufigkeit.forEach((anzahl, index) => {
+
+        const hoehe = anzahl / maxHaeufigkeit * 125;
+
+        const saeule = document.createElement("div");
+
+        saeule.className = "saeule";
+
+        saeule.title =
+            "Wert " + (index + 1) + ": " + anzahl + " Würfe";
+
+        saeule.innerHTML = `
+            <div class="anzahl">${anzahl}</div>
+            <div class="balken"
+                style="height:${hoehe}px"></div>
+            <div class="beschriftung">${index + 1}</div>
+        `;
+
+        diagramm.appendChild(saeule);
+    });
+}
+
+function statistikZuruecksetzen() {
+
+    if (!confirm("Gesamte Würfelstatistik wirklich löschen?")) {
+        return;
+    }
+
+    haeufigkeit = Array(20).fill(0);
+
+    speichern();
+    statistikAktualisieren();
+
+    document.getElementById("ergebnis").textContent = "–";
+    document.getElementById("status").textContent =
+        "Bereit zum Würfeln";
+
+    document.getElementById("dice")
+        .classList.remove("critical", "failure");
+}
+
 function wuerfeln() {
+
     const dice = document.getElementById("dice");
     const ergebnis = document.getElementById("ergebnis");
     const status = document.getElementById("status");
     const button = document.getElementById("button");
+    const reset = document.getElementById("reset");
 
     button.disabled = true;
+    reset.disabled = true;
+
     dice.classList.remove("critical", "failure");
     dice.classList.add("rolling");
+
     status.textContent = "Der Würfel rollt...";
 
     const animation = setInterval(() => {
@@ -144,9 +451,11 @@ function wuerfeln() {
     }, 70);
 
     setTimeout(() => {
+
         clearInterval(animation);
 
         const zahl = Math.floor(Math.random() * 20) + 1;
+
         ergebnis.textContent = zahl;
         dice.classList.remove("rolling");
 
@@ -157,13 +466,23 @@ function wuerfeln() {
             dice.classList.add("failure");
             status.textContent = "KRITISCHER FEHLSCHLAG!";
         } else {
-            status.textContent = "Du hast " + zahl + " gewürfelt!";
+            status.textContent =
+                "Du hast " + zahl + " gewürfelt!";
         }
 
+        haeufigkeit[zahl - 1]++;
+
+        speichern();
+        statistikAktualisieren();
+
         button.disabled = false;
+        reset.disabled = false;
+
     }, 1000);
 }
-</script>
 
+statistikAktualisieren();
+
+</script>
 </body>
 </html>
