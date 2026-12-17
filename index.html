@@ -2,48 +2,168 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <title>Mini-Würfel</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dice Master – W20</title>
 
-    <style>
-        body {
-            background: #18181b;
-            color: white;
-            font-family: Arial, sans-serif;
-            text-align: center;
-            padding: 50px;
-        }
+<style>
+body {
+    background: radial-gradient(circle, #291744, #090812);
+    color: #eee5ff;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+}
 
-        #ergebnis {
-            font-size: 100px;
-            margin: 30px;
-        }
+h1 {
+    letter-spacing: 5px;
+    color: #c6a4ff;
+}
 
-        button {
-            background: #2563eb;
-            color: white;
-            padding: 15px 30px;
-            font-size: 20px;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-        }
-    </style>
+#dice {
+    width: 280px;
+    max-width: 80vw;
+    filter: drop-shadow(0 0 20px #9455ff);
+    transition: filter 0.3s;
+}
+
+#ergebnis {
+    fill: white;
+    font-size: 55px;
+    font-weight: bold;
+}
+
+button {
+    background: linear-gradient(135deg, #9255df, #54268e);
+    color: white;
+    border: 1px solid #c6a4ff;
+    padding: 16px 55px;
+    border-radius: 12px;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+button:hover {
+    box-shadow: 0 0 25px #9255df;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+#status {
+    min-height: 25px;
+    font-weight: bold;
+}
+
+.rolling {
+    animation: rollen 0.18s infinite alternate;
+}
+
+@keyframes rollen {
+    from { transform: rotate(-15deg) scale(0.9); }
+    to { transform: rotate(15deg) scale(1.05); }
+}
+
+#dice.critical {
+    filter: drop-shadow(0 0 35px gold);
+}
+
+#dice.failure {
+    filter: drop-shadow(0 0 35px red);
+}
+
+.critical #ergebnis { fill: gold; }
+.failure #ergebnis { fill: #ff5555; }
+</style>
 </head>
 
 <body>
-    <h1>Mini-Würfel</h1>
-    <p>Zwanzigseitiger Würfel (W20)</p>
+<main>
 
-    <div id="ergebnis">6</div>
+<h1>DICE MASTER</h1>
+<p>Zwanzig Seiten. Ein Schicksal.</p>
 
-    <button onclick="wuerfeln()">Würfeln</button>
+<svg id="dice" viewBox="0 0 240 260">
+    <polygon
+        points="120,10 220,70 220,190 120,250 20,190 20,70"
+        fill="#38205e"
+        stroke="#c6a4ff"
+        stroke-width="2"/>
 
-    <script>
-        function wuerfeln() {
-            let zahl = Math.floor(Math.random() * 20) + 1;
-            document.getElementById("ergebnis").textContent = zahl;
+    <polygon
+        points="120,10 45,90 195,90"
+        fill="#8051b9"/>
+
+    <polygon
+        points="45,90 195,90 120,220"
+        fill="#59348e"
+        stroke="#c6a4ff"
+        stroke-width="2"/>
+
+    <path
+        d="M20 70 L45 90 L20 190 L120 220
+        L220 190 L195 90 L220 70
+        M120 220 L120 250"
+        fill="none"
+        stroke="#c6a4ff"
+        stroke-width="2"/>
+
+    <text id="ergebnis"
+        x="120" y="150"
+        text-anchor="middle">20</text>
+</svg>
+
+<p id="status">Bereit zum Würfeln</p>
+
+<button id="button" onclick="wuerfeln()">
+    Würfeln
+</button>
+
+</main>
+
+<script>
+function wuerfeln() {
+    const dice = document.getElementById("dice");
+    const ergebnis = document.getElementById("ergebnis");
+    const status = document.getElementById("status");
+    const button = document.getElementById("button");
+
+    button.disabled = true;
+    dice.classList.remove("critical", "failure");
+    dice.classList.add("rolling");
+    status.textContent = "Der Würfel rollt...";
+
+    const animation = setInterval(() => {
+        ergebnis.textContent =
+            Math.floor(Math.random() * 20) + 1;
+    }, 70);
+
+    setTimeout(() => {
+        clearInterval(animation);
+
+        const zahl = Math.floor(Math.random() * 20) + 1;
+        ergebnis.textContent = zahl;
+        dice.classList.remove("rolling");
+
+        if (zahl === 20) {
+            dice.classList.add("critical");
+            status.textContent = "KRITISCHER ERFOLG!";
+        } else if (zahl === 1) {
+            dice.classList.add("failure");
+            status.textContent = "KRITISCHER FEHLSCHLAG!";
+        } else {
+            status.textContent = "Du hast " + zahl + " gewürfelt!";
         }
-    </script>
+
+        button.disabled = false;
+    }, 1000);
+}
+</script>
+
 </body>
 </html>
